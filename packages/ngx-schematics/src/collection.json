@@ -34,6 +34,11 @@
       "factory": "./library",
       "schema": "./library/schema.json"
     },
+    "uipage-catalog": {
+      "description": "Configure UIPage catalog generation for customization libraries.",
+      "factory": "./uipage-catalog",
+      "schema": "./uipage-catalog/schema.json"
+    },
     "package-info": {
       "description": "Generate the package information.",
       "factory": "./package-info",

@@ -73,6 +73,56 @@ describe('Generate Library', () => {
     }
   );
 
+  it('should generate and preserve catalog build wiring for a Product 12.1 library', async () => {
+    const packageJson = getFileContent(appTree, 'package.json');
+    packageJson.dependencies['cmf-mes-ui'] = '12.1.0';
+    appTree.overwrite('package.json', JSON.stringify(packageJson));
+    const tree = await schematicRunner.runSchematic(
+      'library', { ...libraryOptions, skipInstall: true }, appTree
+    );
+
+    const { build, 'package-library': nativeBuild } =
+      getFileContent(tree, 'angular.json').projects[libraryOptions.name].architect;
+    expect(build.builder).toBe('@criticalmanufacturing/uipage-catalog-generator:library');
+    expect(nativeBuild.builder).toBe('@angular/build:library');
+    expect(build.options.deleteOutputPath).toBe(false);
+    expect(build.configurations.development).toBeDefined();
+    expect(tree.readText(`${libPath}/src/public-api.ts`)).toContain(
+      "export { uipageCatalog } from './generated-uipage-catalog/catalog.js';"
+    );
+    expect(getFileContent(tree, 'package.json').dependencies['@criticalmanufacturing/uipage-sdk']).toBe('12.1.0');
+    expect(getFileContent(tree, 'package.json').devDependencies['@criticalmanufacturing/uipage-catalog-generator']).toBe('12.1.0');
+    expect(getFileContent(tree, `${libPath}/package.json`).peerDependencies['@criticalmanufacturing/uipage-sdk']).toBe('12.1.0');
+
+    const updated = await schematicRunner.runSchematic('package-info', { project: libraryOptions.name }, tree);
+    const metadata = updated.readText(`${libPath}/metadata/src/lib/test-lib-metadata.service.ts`);
+    expect(metadata).toMatch(/webpackExports:\s*\[\s*"uipageCatalog"/);
+  });
+
+  it('should migrate an existing library idempotently and retain the metadata loader', async () => {
+    const tree = await schematicRunner.runSchematic(
+      'library', { ...libraryOptions, skipInstall: true }, appTree
+    );
+    const packageJson = getFileContent(tree, 'package.json');
+    packageJson.dependencies['cmf-core-ui'] = '12.1.2';
+    tree.overwrite('package.json', JSON.stringify(packageJson));
+    const migration = new SchematicTestRunner('migration', require.resolve('../migrations.json'));
+
+    const migrated = await migration.runSchematic('update-12-1-0', {}, tree);
+    const repeated = await migration.runSchematic('update-12-1-0', {}, migrated);
+    for (const file of ['angular.json', 'package.json', '.gitignore', `${libPath}/src/public-api.ts`,
+      `${libPath}/metadata/src/lib/test-lib-metadata.service.ts`]) {
+      expect(repeated.readText(file)).toEqual(migrated.readText(file));
+    }
+    const metadata = repeated.readText(`${libPath}/metadata/src/lib/test-lib-metadata.service.ts`);
+    expect(metadata).toMatch(/webpackExports:\s*\[\s*"uipageCatalog"/);
+    expect(metadata).toContain("'test-lib'");
+    const { build, 'package-library': nativeBuild } =
+      getFileContent(repeated, 'angular.json').projects[libraryOptions.name].architect;
+    expect(build.builder).toBe('@criticalmanufacturing/uipage-catalog-generator:library');
+    expect(nativeBuild.builder).toBe('@angular/build:library');
+  });
+
   describe('With standalone', () => {
     beforeEach(async () => {
       appTree = await schematicRunner.runExternalSchematic(

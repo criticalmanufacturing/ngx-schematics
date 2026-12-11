@@ -3,6 +3,7 @@ import { Tree } from '@angular-devkit/schematics';
 import { AngularBuilder, ProjectDefinition } from '@schematics/angular/utility';
 import { createSourceFile } from '../ast/generic.js';
 import { JSONFile } from '../parsers/json.js';
+import { getLibraryBuilder } from '../workspace.js';
 
 /** Subpath and directory name of the library's metadata entry point. */
 const metadataEntryPoint = 'metadata';
@@ -18,7 +19,7 @@ export const LIBRARY_METADATA_ENTRY = {
 
 /** Whether the library uses either Angular ng-packagr builder. */
 export function usesNgPackagr(project: ProjectDefinition): boolean {
-  const builder = project.targets.get('build')?.builder;
+  const builder = getLibraryBuilder(project);
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- Support libraries that use ng-packagr.
   return builder === AngularBuilder.BuildNgPackagr || builder === AngularBuilder.NgPackagr;
 }
@@ -38,7 +39,7 @@ export function getEntryFilePath(
   const projectRoot = normalize(project.root);
   const ngPackagePath = join(projectRoot, entryPoint, 'ng-package.json');
   if (
-    project.targets.get('build')?.builder !== AngularBuilder.BuildLibrary &&
+    getLibraryBuilder(project) !== AngularBuilder.BuildLibrary &&
     tree.exists(ngPackagePath)
   ) {
     const legacyEntryFile = new JSONFile(tree, ngPackagePath).get(['lib', 'entryFile']);

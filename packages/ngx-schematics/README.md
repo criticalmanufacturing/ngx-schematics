@@ -143,6 +143,15 @@ ng generate execution-view [name] --entity-type [entityType]
 
 Creates a library using the workspace's Angular CLI. Angular CLI 22.0 through 22.2 uses `ng-packagr` and `ng-package.json`. From 22.3, Angular uses `@angular/build:library` and declares entry points in the library's `package.json` exports.
 
+For Product 12.1 and later, libraries with a metadata entry point generate their UIPage validation
+catalog before the Angular library build. Use `ng build <library>` as usual. The library exports
+`uipageCatalog` through the same loader as its widgets and data sources.
+
+The 12.1 migration configures existing customization libraries. To apply the wiring selectively,
+run `ng generate @criticalmanufacturing/ngx-schematics:uipage-catalog --project <library>`.
+The generator and the standalone SDK use the workspace's Product version.
+
+
 #### **Arguments:**
 
 | Name   | Description              | Value Type |

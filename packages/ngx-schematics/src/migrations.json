@@ -25,6 +25,11 @@
       "version": "12.0.0",
       "description": "Updates schematics to version 12.",
       "factory": "./migrations/update-12-0-0"
+    },
+    "update-12-1-0": {
+      "version": "12.1.0",
+      "description": "Generates UIPage validation catalogs when building customization UI libraries.",
+      "factory": "./migrations/update-12-1-0"
     }
   }
 }

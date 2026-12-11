@@ -29,6 +29,7 @@ import {
   generateAngularLibrary,
   registerLibraryEntryPoint
 } from '@criticalmanufacturing/schematics-devkit/rules';
+import { configureUIPageCatalog } from '../utility/uipage-catalog.js';
 import { Schema } from './schema.js';
 import { addSymbolToNgModuleMetadata, getAppModulePath } from '../utility/ng-module.js';
 import { getDefaultAppConfig } from '../utility/app-config.js';
@@ -168,7 +169,13 @@ export default function (_options: Schema): Rule {
           return addLibraryTsTypes(_options.name, ['@angular/localize']);
         }
       },
-      !skipMetadata ? createMetadataSubEntry(_options) : noop()
+      !skipMetadata
+        ? chain([createMetadataSubEntry(_options), configureUIPageCatalog({
+          project: _options.name,
+          skipInstall: _options.skipInstall,
+          skipPackageJson: _options.skipPackageJson
+        })])
+        : noop()
     ]);
   };
 }
