@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { TreatTransactionOutput as DataSourceExecutionOutput } from 'cmf-core-business-controls';
 import { DataSource, DataSourceGeneric, DataSourceSettingsDef } from 'cmf-core-dashboards';
-import { <%= classify(name) %>DataSourceSettingsComponent } from './<%= dasherize(name) %>-data-source-settings/<%= dasherize(name) %>-data-source-settings.component';
+import { <%= classify(name) %>DataSourceSettingsComponent } from './<%= dasherize(name) %>-data-source-settings/<%= dasherize(name) %>-data-source-settings.component';<% if (typedSettings) { %>
+import type { <%= classify(name) %>DataSourceSettings } from './<%= dasherize(name) %>-data-source-settings/<%= dasherize(name) %>-data-source-settings.component';
+import { getOptionalSettings, validateSettings } from './<%= dasherize(name) %>-data-source.rules';<% } %>
 
 /**
  * @whatItDoes
@@ -30,9 +32,13 @@ import { <%= classify(name) %>DataSourceSettingsComponent } from './<%= dasheriz
  * ### DataSource Outputs
  * * `string` : **value** _(default)_ - Output description
  */
-@DataSource({
+@DataSource<% if (typedSettings) { %><<%= classify(name) %>DataSourceSettings><% } %>({
   name: $localize`:@@<%= dasherize(project) %>/<%= dasherize(name) %>-data-source#NAME:<%= nameify(name) %>`,
-  settingsComponent: {
+<% if (typedSettings) { %>  defaults: {},
+  portRules: {},
+  validator: validateSettings,
+  optionalSettings: getOptionalSettings,
+<% } %>  settingsComponent: {
     component: <%= classify(name) %>DataSourceSettingsComponent
   }
 })

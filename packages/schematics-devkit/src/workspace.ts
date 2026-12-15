@@ -19,6 +19,15 @@ export enum ProjectType {
   Library = 'library'
 }
 
+export const UIPAGE_LIBRARY_BUILDER = '@criticalmanufacturing/uipage-catalog-generator:library';
+export const UIPAGE_PACKAGE_TARGET = 'package-library';
+
+/** Resolves the Angular builder used to package a library. */
+export function getLibraryBuilder(project: ProjectDefinition): string | undefined {
+  const builder = project.targets.get('build')?.builder;
+  return builder === UIPAGE_LIBRARY_BUILDER ? project.targets.get(UIPAGE_PACKAGE_TARGET)?.builder : builder;
+}
+
 /**
  * Gets the build targets of a project
  * @param project project definition
@@ -48,7 +57,7 @@ export function getDefaultPath(project: ProjectDefinition): string {
   const isApplication = project.extensions['projectType'] === ProjectType.Application;
   const libraryRootIsSourceRoot =
     project.sourceRoot === project.root &&
-    project.targets.get('build')?.builder === AngularBuilder.BuildLibrary;
+    getLibraryBuilder(project) === AngularBuilder.BuildLibrary;
   const sourceRoot =
     project.sourceRoot && !libraryRootIsSourceRoot ? project.sourceRoot : `${project.root}/src`;
   const projectDirName = isApplication ? 'app' : 'lib';

@@ -4,7 +4,8 @@ import { readWorkspace, ProjectDefinition } from '@schematics/angular/utility';
 import {
   createSourceFile,
   getEntryFilePath,
-  ProjectType
+  ProjectType,
+  UIPAGE_LIBRARY_BUILDER
 } from '@criticalmanufacturing/schematics-devkit';
 
 import { setPackageInfoMetadata, PackageInfo, getMetadataFilePath } from '../utility/metadata.js';
@@ -17,7 +18,7 @@ import { Schema } from './schema.js';
  */
 function getAllFiles(host: Tree, entryFile: string): string[] {
   const filesToSearch = [entryFile];
-  const filesFound: string[] = [];
+  const filesFound = new Set([entryFile]);
 
   while (filesToSearch.length > 0) {
     const file = filesToSearch.pop()!;
@@ -34,23 +35,20 @@ function getAllFiles(host: Tree, entryFile: string): string[] {
         return;
       }
 
-      const path = join(dirname(normalize(file)), modulePath + '.ts');
+      const path = join(dirname(normalize(file)), modulePath.replace(/\.js$/, '') + '.ts');
 
       if (!host.exists(path)) {
         return;
       }
 
-      if (!filesFound.includes(path)) {
-        filesFound.push(path);
-
-        if (!filesToSearch.includes(path)) {
-          filesToSearch.push(path);
-        }
+      if (!filesFound.has(path)) {
+        filesFound.add(path);
+        filesToSearch.push(path);
       }
     });
   }
 
-  return filesFound;
+  return [...filesFound];
 }
 
 function fillMetadataPackageInfo(project: ProjectDefinition, options: Required<PackageInfo>): Rule {
@@ -66,7 +64,7 @@ function fillMetadataPackageInfo(project: ProjectDefinition, options: Required<P
       return;
     }
 
-    setPackageInfoMetadata(source, options);
+    setPackageInfoMetadata(source, options, project.targets.get('build')?.builder === UIPAGE_LIBRARY_BUILDER);
     tree.overwrite(metadataPath, source.getFullText());
   };
 }

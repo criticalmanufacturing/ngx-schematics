@@ -1,0 +1,9 @@
+import type { <%= classify(name) %>DataSourceSettings } from './<%= dasherize(name) %>-data-source-settings/<%= dasherize(name) %>-data-source-settings.component';
+
+export function validateSettings(_settings: <%= classify(name) %>DataSourceSettings): { path: string; message: string }[] {
+  return [];
+}
+
+export function getOptionalSettings(_settings: <%= classify(name) %>DataSourceSettings): string[] {
+  return [];
+}

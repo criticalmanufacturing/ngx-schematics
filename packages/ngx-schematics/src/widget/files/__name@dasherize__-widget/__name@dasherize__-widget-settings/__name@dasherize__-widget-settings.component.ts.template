@@ -22,7 +22,7 @@ import { <%= classify(name) %>WidgetSettingsService, <%= classify(name) %>Widget
   selector: '<%= dasherize(project) %>-<%= dasherize(name) %>-widget-settings',
   imports: [WidgetSettings],
   templateUrl: './<%= dasherize(name) %>-widget-settings.component.html',
-  <% if (style !== 'none') { %>styleUrl: './<%= dasherize(name) %>-widget-settings.component.<%= style %>'<% } %>,
+  <% if (style !== 'none') { %>styleUrl: './<%= dasherize(name) %>-widget-settings.component.<%= style %>',<% } %>
   providers: [{ provide: WidgetSettingsService, useClass: <%= classify(name) %>WidgetSettingsService }],
   changeDetection: ChangeDetectionStrategy.Eager
 })

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CustomizableComponent } from 'cmf-core';
-import { DataSourceSettingsDef, DataSourceSettings } from 'cmf-core-dashboards';
+import { DataSourceSettingsDef, DataSourceSettings } from 'cmf-core-dashboards';<% if (typedSettings) { %>
+
+export interface <%= classify(name) %>DataSourceSettings extends DataSourceSettingsDef {}<% } %>
 
 /**
  * @whatItDoes
@@ -16,18 +18,18 @@ import { DataSourceSettingsDef, DataSourceSettings } from 'cmf-core-dashboards';
   selector: '<%= dasherize(project) %>-<%= dasherize(name) %>-data-source-settings',
   imports: [DataSourceSettings],
   templateUrl: './<%= dasherize(name) %>-data-source-settings.component.html',
-  <% if (style !== 'none') { %>styleUrl: './<%= dasherize(name) %>-data-source-settings.component.<%= dasherize(style) %>'<% } %>,
+  <% if (style !== 'none') { %>styleUrl: './<%= dasherize(name) %>-data-source-settings.component.<%= dasherize(style) %>',<% } %>
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class <%= classify(name) %>DataSourceSettingsComponent extends CustomizableComponent {
   /** The settings of the <%= classify(name) %>DataSource */
-  settings: DataSourceSettingsDef;
+  settings: <%= typedSettings ? classify(name) + 'DataSourceSettings' : 'DataSourceSettingsDef' %>;
 
   /**
    * On settings loaded
    * @param settings the <%= classify(name) %>DataSource settings definition
    */
-  onLoadSettings(settings: DataSourceSettingsDef): void {
+  onLoadSettings(settings: <%= typedSettings ? classify(name) + 'DataSourceSettings' : 'DataSourceSettingsDef' %>): void {
     this.settings = settings;
   }
 }

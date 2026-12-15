@@ -1,0 +1,9 @@
+import type { <%= classify(name) %>WidgetSettings } from './<%= dasherize(name) %>-widget-settings/<%= dasherize(name) %>-widget-settings.service';
+
+export function validateSettings(_settings: <%= classify(name) %>WidgetSettings): { path: string; message: string }[] {
+  return [];
+}
+
+export function getOptionalSettings(_settings: <%= classify(name) %>WidgetSettings): string[] {
+  return [];
+}

@@ -206,7 +206,11 @@ export function insertRoutesMetadata(
  * @param options Package info
  * @returns
  */
-export function setPackageInfoMetadata(source: SourceFile, options: Required<PackageInfo>): void {
+export function setPackageInfoMetadata(
+  source: SourceFile,
+  options: Required<PackageInfo>,
+  includeUIPageCatalog = false
+): void {
   const metadataClass = getMetadataClassDeclaration(source);
 
   if (!metadataClass) {
@@ -225,6 +229,7 @@ export function setPackageInfoMetadata(source: SourceFile, options: Required<Pac
       loader: () => import(
         /* webpackExports: [
 ${indentBy(12)`"${[
+  ...(includeUIPageCatalog ? ['uipageCatalog'] : []),
   ...options.widgets,
   ...options.dataSources,
   ...options.converters,

@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "Customize one library. By default, configure all eligible UI libraries."
+    },
+    "skipInstall": {
+      "type": "boolean",
+      "description": "Skip installing the added packages.",
+      "default": false
+    }
+  }
+}
