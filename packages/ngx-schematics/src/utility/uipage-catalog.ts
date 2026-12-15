@@ -17,6 +17,7 @@ import {
 } from '@schematics/angular/utility/dependency';
 import { SyntaxKind } from 'ts-morph';
 import { getMetadataFilePath } from './metadata.js';
+import { getUIPageProductVersion } from './uipage-product-version.js';
 
 const SDK = '@criticalmanufacturing/uipage-sdk';
 const GENERATOR = '@criticalmanufacturing/uipage-catalog-generator';
@@ -73,15 +74,11 @@ export function configureUIPageCatalog(options: {
   return async (tree: Tree) => {
     const sdk = getDependency(tree, SDK)?.version;
     const generator = getDependency(tree, GENERATOR)?.version;
-    const product = getDependency(tree, 'cmf-mes-ui')?.version ??
-      getDependency(tree, 'cmf-core-ui')?.version ?? getDependency(tree, 'cmf-core-dashboards')?.version;
-    const release = /^(?:[~^])?(\d+)\.(\d+)\./.exec(product ?? '');
-    const compatible = release && (Number(release[1]) > 12 ||
-      (Number(release[1]) === 12 && Number(release[2]) >= 1));
-    if (!(sdk || generator || compatible) || (options.skipPackageJson && (!sdk || !generator))) {
+    const productVersion = getUIPageProductVersion(tree);
+    if (!(sdk || generator || productVersion) || (options.skipPackageJson && (!sdk || !generator))) {
       return;
     }
-    const version = [sdk, generator, compatible ? product : undefined]
+    const version = [sdk, generator, productVersion]
       .find((specifier) => /^(?:[~^])?\d+\.\d+\./.test(specifier ?? ''));
     if ((!sdk || !generator) && !version) {
       throw new SchematicsException(`Declare both ${SDK} and ${GENERATOR} when using local packages.`);

@@ -5,7 +5,6 @@ import {
   filter,
   mergeWith,
   move,
-  noop,
   Rule,
   SchematicsException,
   Tree,
@@ -17,6 +16,7 @@ import { getDefaultPath, parseName, strings } from '@criticalmanufacturing/schem
 import { Schema } from './schema.js';
 import { updateMetadataPackageInfo } from '../utility/metadata.js';
 import { updateLibraryAPI } from '../utility/update-library-api.js';
+import { getUIPageProductVersion } from '../utility/uipage-product-version.js';
 
 export default function (_options: Schema): Rule {
   return async (tree: Tree) => {
@@ -39,20 +39,25 @@ export default function (_options: Schema): Rule {
     _options.name = parsedPath.name;
     _options.path = parsedPath.path;
 
-    const skipStyleFile = _options.style === 'none';
+    const typedSettings = getUIPageProductVersion(tree) !== undefined;
 
     const templateSource = apply(url('./files'), [
-      skipStyleFile ? filter((path) => !path.endsWith('.__style__.template')) : noop(),
+      filter(
+        (path) =>
+          (_options.style !== 'none' || !path.endsWith('.__style__.template')) &&
+          (typedSettings || !path.endsWith('.rules.ts.template'))
+      ),
       applyTemplates({
         ...strings,
-        ..._options
+        ..._options,
+        typedSettings
       }),
       move(parsedPath.path)
     ]);
 
     return chain([
       mergeWith(templateSource),
-      updateLibraryAPI(project),
+      updateLibraryAPI(project, (path) => !path.endsWith('.rules.ts')),
       updateMetadataPackageInfo(project, {
         widgets: [strings.classify(_options.name) + 'Widget'],
         package: _options.project

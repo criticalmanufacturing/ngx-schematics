@@ -137,6 +137,40 @@ describe('Generate Widget', () => {
     expect(normalize(actual).split('\n')).toEqual(normalize(expected).split('\n'));
   });
 
+  it.each([
+    ['12.0.0', false],
+    ['release-1200', false],
+    ['12.1.0', true],
+    ['release-1210', true]
+  ])(
+    'should select the widget settings template for Product %s',
+    async (version, typedSettings) => {
+      const packageJson = JSON.parse(appTree.readText('package.json'));
+      packageJson.dependencies['cmf-mes-ui'] = version;
+      appTree.overwrite('package.json', JSON.stringify(packageJson));
+
+      const tree = await schematicRunner.runSchematic('widget', widgetOptions, appTree);
+      const widget = tree.readText(`${libMainPath}/${expectedFiles.wdiget}.ts`);
+      const rulesPath = `${libMainPath}/${widgetName}/${widgetName}.rules.ts`;
+
+      expect(tree.exists(rulesPath)).toBe(typedSettings);
+      expect(tree.readText(`${libPath}/src/public-api.ts`)).not.toContain(`${widgetName}.rules`);
+      if (typedSettings) {
+        expect(widget).toContain('@Widget<TestWidgetSettings>({');
+        expect(widget).toContain('defaults: {}');
+        expect(widget).toContain('portRules: {}');
+        expect(widget).toContain('validator: validateSettings');
+        expect(widget).toContain('optionalSettings: getOptionalSettings');
+        const rules = tree.readText(rulesPath);
+        expect(rules).toContain('export function validateSettings(_settings: TestWidgetSettings)');
+        expect(rules).toContain('export function getOptionalSettings(_settings: TestWidgetSettings)');
+      } else {
+        expect(widget).toContain('@Widget({');
+        expect(widget).not.toContain('validator:');
+      }
+    }
+  );
+
   it('should generate the widget html file with the correct content', async () => {
     const tree = await schematicRunner.runSchematic('widget', widgetOptions, appTree);
     const actual = tree.readContent(`${libMainPath}/${expectedFiles.wdiget}.html`);
@@ -222,6 +256,7 @@ describe('Generate Widget', () => {
       const tree = await schematicRunner.runSchematic('widget', options, appTree);
       const actual = tree.readContent(`${libMainPath}/${expectedFiles.widgetSettings}.ts`);
 
+      expect(actual).not.toMatch(/,\s*,/);
       expect(actual, 'The styleUrl should not be fulfilled').not.toMatch(
         /styleUrl: '.\/(\w*-*)+.component.\w*'/
       );

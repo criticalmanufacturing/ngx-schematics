@@ -13,8 +13,12 @@ import {
 /**
  * Re-exports TypeScript files created by the schematic from the library's primary entry point.
  * @param project Library project whose public API is updated.
+ * @param shouldExport Selects files that belong in the public API.
  */
-export function updateLibraryAPI(project: ProjectDefinition): Rule {
+export function updateLibraryAPI(
+  project: ProjectDefinition,
+  shouldExport: (path: string) => boolean = () => true
+): Rule {
   return (tree: Tree) => {
     if (project.extensions['projectType'] !== ProjectType.Library) {
       return;
@@ -27,7 +31,10 @@ export function updateLibraryAPI(project: ProjectDefinition): Rule {
 
     const entryDir = join(tree.root.path, dirname(normalize(entryFile)));
     const filesToExport = tree.actions
-      .filter((action) => action.kind === 'c' && extname(action.path) === '.ts')
+      .filter(
+        (action) =>
+          action.kind === 'c' && extname(action.path) === '.ts' && shouldExport(action.path)
+      )
       .map((action) => ({
         relativePath: relative(entryDir, action.path),
         path: action.path

@@ -73,9 +73,9 @@ describe('Generate Library', () => {
     }
   );
 
-  it('should generate and preserve catalog build wiring for a Product 12.1 library', async () => {
+  it.each(['12.1.0', 'release-1210'])('should preserve catalog build wiring for Product %s', async (version) => {
     const packageJson = getFileContent(appTree, 'package.json');
-    packageJson.dependencies['cmf-mes-ui'] = '12.1.0';
+    packageJson.dependencies['cmf-mes-ui'] = version;
     appTree.overwrite('package.json', JSON.stringify(packageJson));
     const tree = await schematicRunner.runSchematic(
       'library', { ...libraryOptions, skipInstall: true }, appTree

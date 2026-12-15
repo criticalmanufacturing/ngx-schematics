@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { Widget, WidgetGeneric, WidgetRepresentation, WidgetViewMode } from 'cmf-core-dashboards';
-import { <%= classify(name) %>WidgetSettingsComponent } from './<%= dasherize(name) %>-widget-settings/<%= dasherize(name) %>-widget-settings.component';
+import { <%= classify(name) %>WidgetSettingsComponent } from './<%= dasherize(name) %>-widget-settings/<%= dasherize(name) %>-widget-settings.component';<% if (typedSettings) { %>
+import type { <%= classify(name) %>WidgetSettings } from './<%= dasherize(name) %>-widget-settings/<%= dasherize(name) %>-widget-settings.service';
+import { getOptionalSettings, validateSettings } from './<%= dasherize(name) %>-widget.rules';<% } %>
 
 /**
  * @whatItDoes
@@ -41,9 +43,13 @@ import { <%= classify(name) %>WidgetSettingsComponent } from './<%= dasherize(na
  *
  * ## <%= nameify(name) %> Widget Component
  */
-@Widget({
+@Widget<% if (typedSettings) { %><<%= classify(name) %>WidgetSettings><% } %>({
   name: $localize`:@@<%= dasherize(project) %>/<%= dasherize(name) %>-widget#NAME:<%= nameify(name) %> Widget`,
-  iconClass: 'icon-core-st-lg-generic',
+  iconClass: 'icon-core-st-lg-generic',<% if (typedSettings) { %>
+  defaults: {},
+  portRules: {},
+  validator: validateSettings,
+  optionalSettings: getOptionalSettings,<% } %>
   settingsComponent: {
     component: <%= classify(name) %>WidgetSettingsComponent
   }
